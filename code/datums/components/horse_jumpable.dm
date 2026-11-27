@@ -3,13 +3,16 @@
 	var/min_strength_stat = 20
 	/// Visually how high a horse jumps with the `leap()` proc.
 	var/jump_height = 12
+	/// The directions the jump can be approached from. Relative to the direction of the atom's facing direction.
+	var/relative_dir_flags = NORTH | EAST | SOUTH | WEST
 	/// Prevents the "not strong enough" message from being spammed.
 	COOLDOWN_DECLARE(refuse_message_cooldown)
 
-/datum/component/horse_jumpable/Initialize(min_strength_stat = 20, jump_height = 12)
+/datum/component/horse_jumpable/Initialize(min_strength_stat = 20, jump_height = 12, dir_flags = NORTH | EAST | SOUTH | WEST)
 	. = ..()
 	src.min_strength_stat = min_strength_stat
 	src.jump_height = jump_height
+	src.relative_dir_flags = dir_flags
 
 /datum/component/horse_jumpable/RegisterWithParent()
 	. = ..()
@@ -42,10 +45,12 @@
 			return COMSIG_COMPONENT_PERMIT_PASSAGE
 
 	var/mob/living/basic/horse/mount = mover
-
+	var/atom/atom_parent = parent
 	if(!istype(mount))
 		return
-
+	ASSERT(!isnull(atom_parent))
+	if(relative_dir_flags & turn(border_dir, dir2angle(atom_parent.dir)))
+		return
 	if(mount.strength >= min_strength_stat)
 		return COMSIG_COMPONENT_PERMIT_PASSAGE
 	return

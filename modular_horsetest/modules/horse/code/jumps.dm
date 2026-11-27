@@ -17,7 +17,7 @@
 	AddElement(/datum/element/simple_rotation)
 	var/static/list/tool_behaviors = list(TOOL_WRENCH = list(SCREENTIP_CONTEXT_LMB = "Anchor/Unanchor"))
 	AddElement(/datum/element/contextual_screentip_tools, tool_behaviors)
-	AddComponent(/datum/component/horse_jumpable, jump_height = jump_height, min_strength_stat = min_strength_stat)
+	AddComponent(/datum/component/horse_jumpable, jump_height = jump_height, min_strength_stat = min_strength_stat, dir_flags = NORTH | SOUTH)
 
 /obj/structure/barricade/horse_jump/examine(mob/user)
 	. = ..()
