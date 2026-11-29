@@ -32,12 +32,12 @@
 
 /datum/component/horse_jumpable/proc/can_allow_through(atom/source, atom/movable/mover, border_dir)
 	SIGNAL_HANDLER
-	/*
+
 	if(isliving(mover))
 		var/mob/living/rider = mover
-		if(istype(rider.buckled, /mob/living/basic/horse) && rider.buckled.loc == source.loc)
+		if(istype(rider.buckled, /mob/living/basic/horse))
 			return COMSIG_COMPONENT_PERMIT_PASSAGE
-
+	/*
 	var/mob/living/basic/horse/mount = mover
 	var/atom/atom_parent = parent
 	if(!istype(mount))
@@ -55,25 +55,38 @@
 	return
 
 
-/datum/component/horse_jumpable/proc/on_bumped(datum/source, atom/movable/bumped)
+/datum/component/horse_jumpable/proc/on_bumped(atom/source, atom/movable/bumped)
 	SIGNAL_HANDLER
 	var/mob/living/basic/horse/mount = bumped
-	var/atom/atom_parent = parent
-	ASSERT(istype(atom_parent))
 	if(!istype(mount))
 		return
-
+	var/border_dir = get_dir(source.loc, bumped.loc)
+	// Why do we have to rotate by an additional 90 degrees?
+	log_game("Relative Dir Flags [relative_dir_flags]")
+	var/turned = turn(border_dir, dir2angle(source.dir))
+	var/result = relative_dir_flags & turned
+	if(result == 0)
+		return
 	if(mount.strength < min_strength_stat)
 		return
 
 	// Checks look good, let 'em through
 	if(length(mount.buckled_mobs))
 		var/mob/living/rider = mount.buckled_mobs[1]
-		atom_parent.visible_message(span_notice("[rider] jumps [mount] over [parent]!"))
+		source.visible_message(span_notice("[rider] jumps [mount] over [parent]!"))
 	else
-		atom_parent.visible_message(span_notice("[mount] leaps over [parent]!"))
-	mount.doMove(atom_parent.loc)
+		source.visible_message(span_notice("[mount] leaps over [parent]!"))
+	// "But why not use forceMove"? Because the only difference I can tell between the two is that forceMove stops mobs
+	// from pulling and being buckled
+	mount.currently_z_moving = TRUE
+	mount.doMove(source.loc)
+	mount.handle_buckled_mob_movement(source.loc, FALSE)
+	/*for(var/mob/living/rider in mount.buckled_mobs)
+		rider.doMove(source.loc)*/
+	//mount.handle_buckled_mob_movement(source.loc, FALSED)
+	mount.currently_z_moving = FALSE
 	mount.leap(jump_height)
+
 	// Some slip code stolen from `code/game/turfs/open/_open.dm`. Stops horses from landing on the tile.
 	var/olddir = mount.dir
 	var/turf/target = get_ranged_target_turf(mount, olddir, 1)
