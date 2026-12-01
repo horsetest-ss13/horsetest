@@ -1,0 +1,6 @@
+author: "Ossa88"
+delete-after: True
+changes:
+  - bugfix: "dme order fixed for linter"
+  - bugfix: "undefined horse defines within local file to appease linter"
+  - bugfix: "fixes some missing icon state inside the horsematter.dm, will require new sprites for full fix."
