@@ -8,6 +8,15 @@
 
 	SET_BASE_PIXEL(-8, 0)
 
+	// This base item is not meant to be spawned directly, so it doesn't have an icon state.
+	// The child items will require their own icon states.
+	icon_state = null
+
+	// This is the icon state when the gun is worn on the back.
+	// Update when new custom icon is created for these items
+	// worn_icon = null
+	worn_icon_state = "riotshotgun"
+
 /obj/item/gun/ballistic/rifle/boltaction/horsetest/update_icon_state()
 	. = ..()
 	icon_state = "[base_icon_state]_[bolt_locked ? "open" : "closed"]"
@@ -65,3 +74,6 @@
 	pb_knockback = 3
 
 	SET_BASE_PIXEL(0, 0)
+
+	// Temp Icon. This is the icon state when the gun is worn on the back.
+	worn_icon_state = "clshotgun"
