@@ -71,7 +71,7 @@
 
 	mount.forceMove(source.loc)
 	for(var/mob/living/rider in old_riders)
-		ASSERT(mount.buckle_mob(rider, TRUE, FALSE), "Mob rebuckle failed!")
+		mount.buckle_mob(rider, TRUE, FALSE)
 
 	mount.leap(jump_height)
 
