@@ -37,17 +37,6 @@
 		var/mob/living/rider = mover
 		if(istype(rider.buckled, /mob/living/basic/horse))
 			return COMSIG_COMPONENT_PERMIT_PASSAGE
-	/*
-	var/mob/living/basic/horse/mount = mover
-	var/atom/atom_parent = parent
-	if(!istype(mount))
-		return
-	ASSERT(!isnull(atom_parent))
-	if(relative_dir_flags & turn(border_dir, dir2angle(atom_parent.dir)))
-		return
-	if(mount.strength >= min_strength_stat)
-		return COMSIG_COMPONENT_PERMIT_PASSAGE
-	*/
 	return
 
 /datum/component/horse_jumpable/proc/on_entered(atom/source, atom/movable/arrived, atom/old_loc, list/atom/old_locs)
@@ -97,5 +86,3 @@
 	var/olddir = mount.dir
 	var/turf/target = get_ranged_target_turf(mount, olddir, 1)
 	mount.AddComponent(/datum/component/force_move, target, FALSE)
-
-	/**/
