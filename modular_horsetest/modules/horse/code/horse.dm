@@ -157,6 +157,17 @@
 	handle_taming_food(food, feeder)
 	handle_supplement_food(food, feeder)
 
+/mob/living/basic/horse/Move(NewLoc, direct)
+	. = ..()
+	if(!. || (movement_type & FLOATING)) //floating is easy
+		return
+	if(nutrition <= 0 || stat == DEAD)
+		return
+	var/hunger_loss = HUNGER_FACTOR / 10
+	if(move_intent == MOVE_INTENT_RUN)
+		hunger_loss *= 2
+	adjust_nutrition(-1 * hunger_loss)
+
 /mob/living/basic/horse/proc/handle_taming_food(atom/food, mob/living/feeder)
 	var/static/list/taming_foods = list(
 		/obj/item/food/grown/apple,
