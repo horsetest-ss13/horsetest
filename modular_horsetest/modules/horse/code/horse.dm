@@ -12,6 +12,7 @@
 	icon_dead = "pony_dead"
 	gender = MALE
 	mob_biotypes = MOB_ORGANIC | MOB_BEAST
+	hud_type = /datum/hud/horse
 	speak_emote = list("neighs", "whinnies")
 	response_help_continuous = "pets"
 	response_help_simple = "pet"
@@ -76,6 +77,8 @@
 
 /mob/living/basic/horse/Initialize(mapload, datum/stored_horse/from_storage = null)
 	. = ..()
+	setup_mood()
+	create_horse_reagents()
 	if(from_storage)
 		apply_stored_data(from_storage)
 	else
@@ -125,6 +128,15 @@
 	last_aged_round = stored.last_aged_round
 	if(stored.supplement_counts)
 		supplement_counts = stored.supplement_counts.Copy()
+
+/mob/living/basic/horse/proc/setup_mood()
+	mob_mood = new /datum/mood(src)
+
+/mob/living/basic/horse/proc/create_horse_reagents()
+	if (!isnull(reagents))
+		return
+
+	create_reagents(1000, REAGENT_HOLDER_ALIVE)
 
 /mob/living/basic/horse/proc/get_age_description()
 	if(age < 5)
@@ -352,6 +364,8 @@
 	my_owner = null
 	sperm = null
 	eggs = null
+	if (mob_mood)
+		QDEL_NULL(mob_mood)
 	return ..()
 
 /mob/living/basic/horse/proc/mate_with(mob/living/basic/horse/partner)

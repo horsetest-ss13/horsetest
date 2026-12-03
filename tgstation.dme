@@ -7260,6 +7260,7 @@
 #include "modular_horsetest\modules\horse\code\horse_feed.dm"
 #include "modular_horsetest\modules\horse\code\horse_holdie.dm"
 #include "modular_horsetest\modules\horse\code\horse_items.dm"
+#include "modular_horsetest\modules\horse\code\horse_ui.dm"
 #include "modular_horsetest\modules\horse\code\jumps.dm"
 #include "modular_horsetest\modules\power\horsematter\code\horsematter.dm"
 #include "modular_horsetest\modules\revolvers\code\revolvers.dm"
