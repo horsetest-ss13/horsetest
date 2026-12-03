@@ -154,6 +154,13 @@
 
 /mob/living/basic/horse/proc/on_ate_food(mob/living/eater, atom/food, mob/living/feeder)
 	SIGNAL_HANDLER
+	taste_container(food.reagents)
+	food.reagents.trans_to(
+		src,
+		food.reagents.total_volume, // dump all of it into the horse immediately. What's the worst that could happen?
+		1,
+		methods = INGEST
+	)
 	handle_taming_food(food, feeder)
 	handle_supplement_food(food, feeder)
 
@@ -168,7 +175,26 @@
 		hunger_loss *= 2
 	adjust_nutrition(-1 * hunger_loss)
 
+/mob/living/basic/horse/Life(seconds_per_tick)
+	. = ..()
+	handle_hunger(seconds_per_tick)
+	reagent
+
+/// Simplified form of obj/item/organ/stomach/handle_hunger().
+/mob/living/basic/horse/proc/handle_hunger(seconds_per_tick)
+	if(HAS_TRAIT(src, TRAIT_NOHUNGER))
+		return
+	if(nutrition > 0 && stat != DEAD)
+		var/hunger_rate = HUNGER_FACTOR
+		if(mob_mood && mob_mood.sanity > SANITY_DISTURBED)
+			hunger_rate *= max(1 - 0.002 * mob_mood.sanity, 0.5) //0.85 to 0.75
+		hunger_rate *= GET_PHYSIOLOGY(src, PHYS_COEFF_HUNGER_MOD)
+		adjust_nutrition(-hunger_rate * seconds_per_tick)
+
+
 /mob/living/basic/horse/proc/handle_taming_food(atom/food, mob/living/feeder)
+	if (isnull(feeder) || src == feeder) // hey maybe horses shouldn't be able to tame themselves?
+		return
 	var/static/list/taming_foods = list(
 		/obj/item/food/grown/apple,
 		/obj/item/food/grown/carrotlike/carrot,
