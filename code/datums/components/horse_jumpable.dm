@@ -68,23 +68,29 @@
 	if(result == 0)
 		return
 	if(mount.strength < min_strength_stat)
+		if(COOLDOWN_FINISHED(src, refuse_message_cooldown))
+			for(var/mob/living/rider in mount.buckled_mobs)
+				to_chat(rider, span_warning("[mount] isn't strong enough to clear [source]!"))
+				mount.balloon_alert(rider, "not strong enough!")
+			// In case the horse is sentient
+			to_chat(mount, span_warning("You aren't strong enough to clear [source]!"))
+			mount.balloon_alert(mount, "not strong enough!")
+		COOLDOWN_START(src, refuse_message_cooldown, 1 SECONDS)
 		return
 
 	// Checks look good, let 'em through
-	if(length(mount.buckled_mobs))
+	if(mount.has_buckled_mobs())
 		var/mob/living/rider = mount.buckled_mobs[1]
 		source.visible_message(span_notice("[rider] jumps [mount] over [parent]!"))
 	else
 		source.visible_message(span_notice("[mount] leaps over [parent]!"))
-	// "But why not use forceMove"? Because the only difference I can tell between the two is that forceMove stops mobs
-	// from pulling and being buckled
-	mount.currently_z_moving = TRUE
-	mount.doMove(source.loc)
-	mount.handle_buckled_mob_movement(source.loc, FALSE)
-	/*for(var/mob/living/rider in mount.buckled_mobs)
-		rider.doMove(source.loc)*/
-	//mount.handle_buckled_mob_movement(source.loc, FALSED)
-	mount.currently_z_moving = FALSE
+
+	var/list/old_riders = LAZYLISTDUPLICATE(mount.buckled_mobs)
+
+	mount.forceMove(source.loc)
+	for(var/mob/living/rider in old_riders)
+		ASSERT(mount.buckle_mob(rider, TRUE, FALSE), "Mob rebuckle failed!")
+
 	mount.leap(jump_height)
 
 	// Some slip code stolen from `code/game/turfs/open/_open.dm`. Stops horses from landing on the tile.
@@ -92,8 +98,4 @@
 	var/turf/target = get_ranged_target_turf(mount, olddir, 1)
 	mount.AddComponent(/datum/component/force_move, target, FALSE)
 
-	/*COOLDOWN_START(src, refuse_message_cooldown, 2 SECONDS)
-	for(var/mob/living/rider in mount.buckled_mobs)
-		to_chat(rider, span_warning("[mount] isn't strong enough to clear [source]!"))
-	// In case the horse is sentient
-	to_chat(mount, span_warning("You aren't strong enough to clear [source]!"))*/
+	/**/
