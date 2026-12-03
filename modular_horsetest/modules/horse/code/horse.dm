@@ -643,7 +643,7 @@
 	animate(src, pixel_y = height, time = 0.21 SECONDS, flags = ANIMATION_RELATIVE, easing = CUBIC_EASING|EASE_OUT, tag = ANIM_TAG_LEAP)
 	animate(pixel_y = -height, time = 0.21 SECONDS, flags = ANIMATION_RELATIVE, easing = CUBIC_EASING|EASE_IN)
 	for(var/mob/living/rider in src.buckled_mobs)
-		animate(rider, flags = ANIMATION_END_NOW, tag = ANIM_TAG_LEAP)
+		animate(rider, flags = ANIMATION_END_NOW)
 		animate(rider, pixel_y = height, time = 0.21 SECONDS, flags = ANIMATION_RELATIVE, easing = CUBIC_EASING|EASE_OUT, tag = ANIM_TAG_LEAP)
 		animate(pixel_y = -height, time = 0.21 SECONDS, flags = ANIMATION_RELATIVE, easing = CUBIC_EASING|EASE_IN)
 
