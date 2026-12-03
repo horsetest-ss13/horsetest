@@ -57,14 +57,7 @@
 	if(result == 0)
 		return
 	if(mount.strength < min_strength_stat)
-		if(COOLDOWN_FINISHED(src, refuse_message_cooldown))
-			for(var/mob/living/rider in mount.buckled_mobs)
-				to_chat(rider, span_warning("[mount] isn't strong enough to clear [source]!"))
-				mount.balloon_alert(rider, "not strong enough!")
-			// In case the horse is sentient
-			to_chat(mount, span_warning("You aren't strong enough to clear [source]!"))
-			mount.balloon_alert(mount, "not strong enough!")
-		COOLDOWN_START(src, refuse_message_cooldown, 1 SECONDS)
+		display_horse_refuse_message(mount, "You aren't strong enough to clear [source]!", "Not strong enough!")
 		return
 
 	// Checks look good, let 'em through
@@ -86,3 +79,14 @@
 	var/olddir = mount.dir
 	var/turf/target = get_ranged_target_turf(mount, olddir, 1)
 	mount.AddComponent(/datum/component/force_move, target, FALSE)
+
+/// Displays a generic "[mount] refuses the jump!" message to riders. Displays horse_chat_msg and horse_balloon_msg to the horse.
+/datum/component/horse_jumpable/proc/display_horse_refuse_message(mob/living/mount, horse_chat_msg, horse_balloon_msg)
+	if(COOLDOWN_FINISHED(src, refuse_message_cooldown))
+		for(var/mob/living/rider in mount.buckled_mobs)
+			to_chat(rider, span_warning("[mount] refuses to jump [parent]!"))
+			mount.balloon_alert(rider, "[mount] refuses the jump!")
+		// In case the horse is sentient
+		to_chat(mount, span_warning(horse_chat_msg))
+		mount.balloon_alert(mount, horse_balloon_msg)
+	COOLDOWN_START(src, refuse_message_cooldown, 1 SECONDS)
