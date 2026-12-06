@@ -82,7 +82,7 @@
 	. = ..()
 	setup_mood()
 	create_horse_reagents()
-	ADD_TRAIT(src, TRAIT_FORCE_METABOLIZE_REAGENTS, src)
+	ADD_TRAIT(src, TRAIT_FORCE_METABOLIZE_REAGENTS, REF(src))
 	if(from_storage)
 		apply_stored_data(from_storage)
 	else
