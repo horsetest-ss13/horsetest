@@ -471,6 +471,8 @@
 	eggs = null
 	if (mob_mood)
 		QDEL_NULL(mob_mood)
+	if (stomach)
+		QDEL_NULL(stomach)
 	return ..()
 
 /mob/living/basic/horse/proc/mate_with(mob/living/basic/horse/partner)
