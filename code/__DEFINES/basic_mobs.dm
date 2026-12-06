@@ -23,6 +23,9 @@
 
 /// Temporary trait applied when an attack forecast animation has completed
 #define TRAIT_BASIC_ATTACK_FORECAST "trait_basic_attack_forecast"
+/// Forces a simplemob to process reagents, bypassing `ishuman` checks consumable reagents do. This is an evil fucking hack.
+/// This WILL NOT automatically cause reagents to metabolize, but if you are metabolizing, you probably want this.
+#define TRAIT_FORCE_METABOLIZE_REAGENTS "trait_force_metabolize"
 #define INTERACTION_BASIC_ATTACK_FORCEAST "interaction_basic_attack_forecast"
 
 /// Above this speed we stop gliding because it looks silly

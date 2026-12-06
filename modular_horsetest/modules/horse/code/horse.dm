@@ -2,7 +2,9 @@
 #define HORSE_WILD_AGE_MIN 10
 #define HORSE_WILD_AGE_MAX 15
 #define ANIM_TAG_LEAP "leap"
+#define STOMACH_METABOLISM_CONSTANT 0.25
 
+/// Horses are not basic. This is a lie. Horses are a horrible monstrosity with a metabolism and stomach.
 /mob/living/basic/horse
 	name = "horse"
 	desc = "A majestic equine creature. Larger and stronger than a pony."
@@ -31,6 +33,7 @@
 	gold_core_spawnable = FRIENDLY_SPAWN
 	default_blood_volume = BLOOD_VOLUME_NORMAL
 	ai_controller = /datum/ai_controller/basic_controller/horse
+	var/datum/reagents/stomach
 	var/unique_tamer = FALSE
 	var/datum/weakref/my_owner
 	var/horse_color_variant = "bay" // Default color variant
@@ -79,6 +82,7 @@
 	. = ..()
 	setup_mood()
 	create_horse_reagents()
+	ADD_TRAIT(src, TRAIT_FORCE_METABOLIZE_REAGENTS, src)
 	if(from_storage)
 		apply_stored_data(from_storage)
 	else
@@ -135,7 +139,9 @@
 /mob/living/basic/horse/proc/create_horse_reagents()
 	if (!isnull(reagents))
 		return
-
+	// TODO: There's no fucking way stomachs have 1000u of space
+	stomach = new /datum/reagents(1000, REAGENT_HOLDER_ALIVE)
+	stomach.my_atom = src // Hey should we actually do this?
 	create_reagents(1000, REAGENT_HOLDER_ALIVE)
 
 /mob/living/basic/horse/proc/get_age_description()
@@ -156,8 +162,11 @@
 	SIGNAL_HANDLER
 	taste_container(food.reagents)
 	food.reagents.trans_to(
-		src,
-		food.reagents.total_volume, // dump all of it into the horse immediately. What's the worst that could happen?
+		stomach,
+		// dump all of it into the stomach immediately. What's the worst that could happen?
+		// I'm pretty sure this means horses are a fucking nutrition leech and will suck all of the
+		// reagents food if they would be able to eat it in more than one bite.
+		food.reagents.total_volume,
 		1,
 		methods = INGEST
 	)
@@ -177,11 +186,50 @@
 
 /mob/living/basic/horse/Life(seconds_per_tick)
 	. = ..()
-	handle_hunger(seconds_per_tick)
-	reagent
+	/datum/reagent/consumable
+	if(HAS_TRAIT(src, TRAIT_STASIS))
+		if(QDELETED(src))
+			return
+
+		reagents?.handle_stasis_chems(src, seconds_per_tick)
+	else
+		if(QDELETED(src))
+			return
+		if (.) // not dead
+			handle_hunger(seconds_per_tick)
+			handle_live_metabolization(seconds_per_tick)
 
 /// Simplified form of obj/item/organ/stomach/handle_hunger().
 /mob/living/basic/horse/proc/handle_hunger(seconds_per_tick)
+	// Stolen from /obj/item/organ/stomach/on_life()
+	for(var/datum/reagent/bit as anything in stomach?.reagent_list)
+		// If the reagent does not metabolize then it will sit in the stomach
+		// This has an effect on items like plastic causing them to take up space in the stomach
+		if(bit.metabolization_rate <= 0)
+			continue
+		var/rate_min = max(bit.metabolization_rate, STOMACH_METABOLISM_CONSTANT)
+		var/amount_max = bit.volume
+		// Transfer the amount of reagents based on volume with a min amount of 1u
+		var/amount = min((round(metabolism_efficiency * amount_max, 0.05) + rate_min) * seconds_per_tick, amount_max)
+		if(amount <= 0)
+			continue
+
+		// transfer the reagents over to the body at the rate of the stomach metabolim
+		// this way the body is where all reagents that are processed and react
+		// the stomach manages how fast they are feed in a drip style
+		stomach.trans_to(src, amount, target_id = bit.type)
+	// stolen from /obj/item/organ/stomach/handle_hunger()
+	if(satiety > MAX_SATIETY)
+		satiety = MAX_SATIETY
+	else if(satiety > 0)
+		satiety--
+	else if(satiety < -MAX_SATIETY)
+		satiety = -MAX_SATIETY
+	else if(satiety < 0)
+		satiety++
+		if(SPT_PROB(round(-satiety/77), seconds_per_tick))
+			set_jitter_if_lower(10 SECONDS)
+
 	if(HAS_TRAIT(src, TRAIT_NOHUNGER))
 		return
 	if(nutrition > 0 && stat != DEAD)
@@ -191,6 +239,14 @@
 		hunger_rate *= GET_PHYSIOLOGY(src, PHYS_COEFF_HUNGER_MOD)
 		adjust_nutrition(-hunger_rate * seconds_per_tick)
 
+
+/mob/living/basic/horse/proc/handle_dead_metabolization()
+	return
+
+/mob/living/basic/horse/proc/handle_live_metabolization(seconds_per_tick)
+	// Hi. Yes, the first argument of /datum/reagents/metabolize() is only supposed to accept living/carbon.
+	// Yes, we are passing it a living/basic. Yes, it accepts it. Do not ask
+	reagents.metabolize(src, seconds_per_tick)
 
 /mob/living/basic/horse/proc/handle_taming_food(atom/food, mob/living/feeder)
 	if (isnull(feeder) || src == feeder) // hey maybe horses shouldn't be able to tame themselves?
@@ -844,3 +900,4 @@
 #undef ANIM_TAG_LEAP
 #undef BB_HORSE_KICK_CHANCE
 #undef HORSE_KICK_TEMPERAMENT_FLOOR
+#undef STOMACH_METABOLISM_CONSTANT
