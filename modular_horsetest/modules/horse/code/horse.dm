@@ -218,27 +218,38 @@
 		// this way the body is where all reagents that are processed and react
 		// the stomach manages how fast they are feed in a drip style
 		stomach.trans_to(src, amount, target_id = bit.type)
-	// stolen from /obj/item/organ/stomach/handle_hunger()
-	if(satiety > MAX_SATIETY)
-		satiety = MAX_SATIETY
-	else if(satiety > 0)
-		satiety--
-	else if(satiety < -MAX_SATIETY)
-		satiety = -MAX_SATIETY
-	else if(satiety < 0)
-		satiety++
-		if(SPT_PROB(round(-satiety/77), seconds_per_tick))
-			set_jitter_if_lower(10 SECONDS)
 
-	if(HAS_TRAIT(src, TRAIT_NOHUNGER))
-		return
+	// stolen from /obj/item/organ/stomach/handle_hunger()
 	if(nutrition > 0 && stat != DEAD)
 		var/hunger_rate = HUNGER_FACTOR
+
+		if(satiety > MAX_SATIETY)
+			satiety = MAX_SATIETY
+		else if(satiety > 0)
+			satiety--
+		else if(satiety < -MAX_SATIETY)
+			satiety = -MAX_SATIETY
+		else if(satiety < 0)
+			satiety++
+			if(SPT_PROB(round(-satiety/77), seconds_per_tick))
+				set_jitter_if_lower(10 SECONDS)
+			hunger_rate = 3 * HUNGER_FACTOR
+		if(HAS_TRAIT(src, TRAIT_NOHUNGER))
+			return
 		if(mob_mood && mob_mood.sanity > SANITY_DISTURBED)
 			hunger_rate *= max(1 - 0.002 * mob_mood.sanity, 0.5) //0.85 to 0.75
 		hunger_rate *= GET_PHYSIOLOGY(src, PHYS_COEFF_HUNGER_MOD)
 		adjust_nutrition(-hunger_rate * seconds_per_tick)
 
+/mob/living/basic/horse/get_liked_foodtypes()
+	. = ..()
+	. |= GRAIN | VEGETABLES | FRUIT
+/mob/living/basic/horse/get_disliked_foodtypes()
+	. = ..()
+	. |= MEAT | BUGS
+/mob/living/basic/horse/get_toxic_foodtypes()
+	. = ..()
+	. |= GORE | GROSS | TOXIC
 
 /mob/living/basic/horse/proc/handle_dead_metabolization()
 	return
