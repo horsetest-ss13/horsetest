@@ -588,6 +588,16 @@
 			. += span_notice("[src] is fully tamed.")
 		else
 			. += span_info("[src] still needs to be tamed. ([tamed_points] points remaining)")
+	if(nutrition >= NUTRITION_LEVEL_FULL)
+		. += span_info("[src.p_Theyre()] full!")
+	else if(nutrition >= NUTRITION_LEVEL_WELL_FED)
+		. += span_info("[src.p_Theyre()] well fed!")
+	else if(nutrition >= NUTRITION_LEVEL_FED)
+		. += span_info("[src.p_Theyre()] fed.")
+	else if(nutrition >= NUTRITION_LEVEL_HUNGRY)
+		. += span_info("[src.p_Theyre()] hungry.")
+	else if(nutrition >= NUTRITION_LEVEL_STARVING)
+		. += span_warning("[src.p_Theyre()] starving!")
 	// Show equipped items
 	if(equipped_saddle || equipped_bridle || equipped_wraps)
 		. += span_info("<b>Equipped items:</b>")
