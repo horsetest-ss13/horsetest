@@ -177,7 +177,10 @@
 
 /mob/living/basic/horse/Life(seconds_per_tick)
 	. = ..()
-	/datum/reagent/consumable
+	// Don't do all the 'spensive metabolism and hunger stuff if nobody's around.
+	// Horses can't feed themself without their AI anyway, so they'd just starve
+	if(is_dormant())
+		return
 	if(HAS_TRAIT(src, TRAIT_STASIS))
 		if(QDELETED(src))
 			return
@@ -189,6 +192,13 @@
 		if (.) // not dead
 			handle_hunger(seconds_per_tick)
 			handle_live_metabolization(seconds_per_tick)
+
+/// Returns TRUE if the horse isn't player controlled and its BT isn't running
+/// (see /datum/ai_controller/proc/get_expected_ai_status())
+/mob/living/basic/horse/proc/is_dormant()
+	if(client)
+		return FALSE
+	return isnull(ai_controller) || ai_controller.ai_status == AI_STATUS_OFF
 
 /// Simplified form of obj/item/organ/stomach/handle_hunger().
 /mob/living/basic/horse/proc/handle_hunger(seconds_per_tick)
