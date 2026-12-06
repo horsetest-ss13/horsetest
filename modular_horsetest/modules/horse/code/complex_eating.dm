@@ -23,7 +23,7 @@
 	// If this list changes after we attach, the component is going to try to connect to a signal that doesn't exist.
 	// But that would never happen, right?
 	if(LAZYLEN(eats_willingly))
-		UnregisterFromParent(parent, COMSIG_ATOM_ITEM_INTERACTION, PROC_REF(try_feed))
+		UnregisterSignal(parent, COMSIG_ATOM_ITEM_INTERACTION)
 
 /datum/component/complex_eating/Destroy(force)
 	stomach_ref = null
