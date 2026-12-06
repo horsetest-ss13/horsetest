@@ -101,14 +101,14 @@
 	AddElement(/datum/element/ai_retaliate)
 	//AddElementTrait(TRAIT_WADDLING, INNATE_TRAIT, /datum/element/waddling)
 	var/static/list/food_types = list(
-		/obj/item/food/grown/apple = 15,
-		/obj/item/food/grown/carrotlike/carrot = 15,
-		/obj/item/food/grown/sugarcane = 10,
-		/obj/item/food/horse_supplement = 20,
+		/obj/item/food/grown/apple,
+		/obj/item/food/grown/carrotlike/carrot,
+		/obj/item/food/grown/sugarcane,
+		/obj/item/food/horse_supplement,
 	)
-	AddElement(/datum/element/basic_eating, food_types = food_types)
+	AddComponent(/datum/component/complex_eating, stomach, eats_willingly = food_types)
 	AddElement(/datum/element/ridable, /datum/component/riding/creature/pony)
-	RegisterSignal(src, COMSIG_MOB_ATE, PROC_REF(on_ate_food))
+	RegisterSignal(src, COMSIG_LIVING_FINISH_EAT, PROC_REF(on_ate_food))
 	RegisterSignal(src, COMSIG_MOVABLE_PREBUCKLE, PROC_REF(on_prebuckle_taming))
 	generate_genetics()
 	update_kick_chance()
@@ -158,18 +158,9 @@
 /mob/living/basic/horse/proc/can_be_used()
 	return !retired && age < HORSE_RETIREMENT_AGE
 
+/// Called when the horse finishes eating a piece of food. Tasting and reagent transfer are handled per-bite by the complex_eating component.
 /mob/living/basic/horse/proc/on_ate_food(mob/living/eater, atom/food, mob/living/feeder)
 	SIGNAL_HANDLER
-	taste_container(food.reagents)
-	food.reagents.trans_to(
-		stomach,
-		// dump all of it into the stomach immediately. What's the worst that could happen?
-		// I'm pretty sure this means horses are a fucking nutrition leech and will suck all of the
-		// reagents food if they would be able to eat it in more than one bite.
-		food.reagents.total_volume,
-		1,
-		methods = INGEST
-	)
 	handle_taming_food(food, feeder)
 	handle_supplement_food(food, feeder)
 
@@ -464,7 +455,7 @@
 	to_chat(tamer, span_notice("[src] now recognizes you as [p_their()] owner!"))
 
 /mob/living/basic/horse/Destroy()
-	UnregisterSignal(src, list(COMSIG_MOVABLE_PREBUCKLE, COMSIG_MOB_ATE))
+	UnregisterSignal(src, list(COMSIG_MOVABLE_PREBUCKLE, COMSIG_LIVING_FINISH_EAT))
 	my_owner = null
 	sperm = null
 	eggs = null
