@@ -1480,6 +1480,8 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 
 /// Trait given to mobs that have the basic eating element
 #define TRAIT_MOB_EATER "mob_eater"
+/// Trait given to non-carbon mobs with the complex eating component, letting them eat edibles "like a carbon would" (roughly)
+#define TRAIT_COMPLEX_EATER "complex_eater"
 /// Trait which means whatever has this is dancing by a dance machine
 #define TRAIT_DISCO_DANCER "disco_dancer"
 

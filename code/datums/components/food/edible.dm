@@ -440,17 +440,22 @@ Behavior that's still missing from this component that original food items had t
 		if(isbrain(eater))
 			to_chat(feeder, span_warning("[eater] doesn't seem to have a mouth!"))
 			return
+		// Non-carbons (complex eaters) don't have bodyparts, assume they have a head
+		var/has_head = TRUE
+		if(iscarbon(eater))
+			var/mob/living/carbon/carbon_eater = eater
+			has_head = !!carbon_eater.get_bodypart(BODY_ZONE_HEAD)
 		if(fullness <= (600 * (1 + eater.overeatduration / (2000 SECONDS))) || HAS_TRAIT(eater, TRAIT_VORACIOUS))
 			eater.visible_message(
-				span_danger("[feeder] attempts to [eater.get_bodypart(BODY_ZONE_HEAD) ? "feed [eater] [parent]." : "stuff [parent] down [eater]'s throat hole! Gross."]"),
-				span_userdanger("[feeder] attempts to [eater.get_bodypart(BODY_ZONE_HEAD) ? "feed you [parent]." : "stuff [parent] down your throat hole! Gross."]")
+				span_danger("[feeder] attempts to [has_head ? "feed [eater] [parent]." : "stuff [parent] down [eater]'s throat hole! Gross."]"),
+				span_userdanger("[feeder] attempts to [has_head ? "feed you [parent]." : "stuff [parent] down your throat hole! Gross."]")
 			)
 			if(eater.is_blind())
 				to_chat(eater, span_userdanger("You feel someone trying to feed you something!"))
 		else
 			eater.visible_message(
-				span_danger("[feeder] cannot force any more of [parent] down [eater]'s [eater.get_bodypart(BODY_ZONE_HEAD) ? "throat!" : "throat hole! Eugh."]"),
-				span_userdanger("[feeder] cannot force any more of [parent] down your [eater.get_bodypart(BODY_ZONE_HEAD) ? "throat!" : "throat hole! Eugh."]")
+				span_danger("[feeder] cannot force any more of [parent] down [eater]'s [has_head ? "throat!" : "throat hole! Eugh."]"),
+				span_userdanger("[feeder] cannot force any more of [parent] down your [has_head ? "throat!" : "throat hole! Eugh."]")
 			)
 			if(eater.is_blind())
 				to_chat(eater, span_userdanger("You're too full to eat what's being fed to you!"))
@@ -551,8 +556,8 @@ Behavior that's still missing from this component that original food items had t
 		owner.set_custom_materials(owner.custom_materials, 1 - fraction)
 
 ///Checks whether or not the eater can actually consume the food
-/datum/component/edible/proc/CanConsume(mob/living/carbon/eater, mob/living/feeder)
-	if(!iscarbon(eater))
+/datum/component/edible/proc/CanConsume(mob/living/eater, mob/living/feeder)
+	if(!iscarbon(eater) && !HAS_TRAIT(eater, TRAIT_COMPLEX_EATER))
 		return FALSE
 	if(eater.is_mouth_covered())
 		eater.balloon_alert(feeder, "mouth is covered!")
@@ -597,9 +602,9 @@ Behavior that's still missing from this component that original food items had t
 /datum/component/edible/proc/checkLiked(fraction, mob/eater)
 	if(last_check_time + 50 > world.time)
 		return FALSE
-	if(!ishuman(eater))
+	if(!ishuman(eater) && !HAS_TRAIT(eater, TRAIT_COMPLEX_EATER))
 		return FALSE
-	var/mob/living/carbon/human/gourmand = eater
+	var/mob/living/gourmand = eater
 
 	if(istype(parent, /obj/item/food))
 		var/obj/item/food/food = parent
@@ -671,15 +676,15 @@ Behavior that's still missing from this component that original food items had t
 			if(FOOD_ALLERGIC)
 				return FOOD_QUALITY_DANGEROUS
 
-	if(ishuman(eater))
-		if(foodtypes & eater.get_allergic_foodtypes())
-			return FOOD_QUALITY_DANGEROUS
-		if(count_matching_foodtypes(foodtypes, eater.get_toxic_foodtypes())) //if the food is toxic, we don't care about anything else
-			return TOXIC_FOOD_QUALITY_THRESHOLD
-		if(HAS_TRAIT(eater, TRAIT_AGEUSIA)) //if you can't taste it, it doesn't taste good
-			return 0
-		food_quality += DISLIKED_FOOD_QUALITY_CHANGE * count_matching_foodtypes(foodtypes, eater.get_disliked_foodtypes())
-		food_quality += LIKED_FOOD_QUALITY_CHANGE * count_matching_foodtypes(foodtypes, eater.get_liked_foodtypes())
+
+	if(foodtypes & eater.get_allergic_foodtypes())
+		return FOOD_QUALITY_DANGEROUS
+	if(count_matching_foodtypes(foodtypes, eater.get_toxic_foodtypes())) //if the food is toxic, we don't care about anything else
+		return TOXIC_FOOD_QUALITY_THRESHOLD
+	if(HAS_TRAIT(eater, TRAIT_AGEUSIA)) //if you can't taste it, it doesn't taste good
+		return 0
+	food_quality += DISLIKED_FOOD_QUALITY_CHANGE * count_matching_foodtypes(foodtypes, eater.get_disliked_foodtypes())
+	food_quality += LIKED_FOOD_QUALITY_CHANGE * count_matching_foodtypes(foodtypes, eater.get_liked_foodtypes())
 
 	return min(food_quality, FOOD_QUALITY_TOP)
 

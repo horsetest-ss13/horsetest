@@ -462,6 +462,13 @@
 				return
 			target_holder = belly.reagents
 			target_atom = belly
+		else if(!ignore_stomach && (methods & INGEST) && HAS_TRAIT(target, TRAIT_COMPLEX_EATER))
+			// Non-carbons with a stomach, see /datum/component/complex_eating
+			var/datum/component/complex_eating/eating = target.GetComponent(/datum/component/complex_eating)
+			target_holder = eating?.get_stomach() || target.reagents
+			if(!target_holder)
+				return
+			target_atom = target
 		else if(!target.reagents)
 			return
 		else

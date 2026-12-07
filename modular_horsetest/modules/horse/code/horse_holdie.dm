@@ -107,13 +107,13 @@ GLOBAL_LIST_EMPTY(horse_retired_cache)
 	var/mob/living/basic/horse/horse = parent
 	horse.holdie_source = stored
 	stored.summoned_horse = WEAKREF(horse)
-	RegisterSignal(horse, COMSIG_MOB_ATE, PROC_REF(on_horse_updated))
+	RegisterSignal(horse, COMSIG_LIVING_EAT_FOOD, PROC_REF(on_horse_updated))
 	RegisterSignal(horse, COMSIG_HORSE_HOLDIE_SYNC, PROC_REF(on_horse_updated))
 	RegisterSignal(horse, COMSIG_QDELETING, PROC_REF(on_horse_deleted))
 
 /datum/component/horse_holdie_sync/UnregisterFromParent()
 	var/mob/living/basic/horse/horse = parent
-	UnregisterSignal(horse, list(COMSIG_MOB_ATE, COMSIG_HORSE_HOLDIE_SYNC, COMSIG_QDELETING))
+	UnregisterSignal(horse, list(COMSIG_LIVING_EAT_FOOD, COMSIG_HORSE_HOLDIE_SYNC, COMSIG_QDELETING))
 	if(stored?.summoned_horse?.resolve() == horse)
 		stored.summoned_horse = null
 
